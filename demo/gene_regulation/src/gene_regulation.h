@@ -20,6 +20,9 @@
 
 #include "biodynamo.h"
 
+#include "correctness.h"
+#include "sim-param.h"
+
 namespace bdm {
 
 using std::array;
@@ -27,8 +30,14 @@ using std::string;
 using std::vector;
 
 inline int Simulate(int argc, const char** argv) {
-  // Initialize BioDynaMo
-  Simulation simulation(argc, argv);
+  // Initialize BioDynaMo. The cells are independent, so there are no mechanical
+  // forces to calculate.
+  Param::RegisterParamGroup(new SimParam());
+  auto set_param = [](Param* param) {
+    param->unschedule_default_operations = {"mechanical forces"};
+  };
+  Simulation simulation(argc, argv, set_param);
+  const auto* sparam = simulation.GetParam()->Get<SimParam>();
 
   // Initialize GeneRegulation behavior.
   // To add functions to the behavior use GeneRegulation::AddGene() function.
@@ -54,7 +63,7 @@ inline int Simulate(int argc, const char** argv) {
       },
       7);
 
-  // Define initial model -- in this example just one cell.
+  // Define initial model: independent, identical cells on a sparse grid.
   auto construct = [&](const Real3& position) {
     Cell* cell = new Cell(position);
     cell->SetDiameter(30);
@@ -63,12 +72,12 @@ inline int Simulate(int argc, const char** argv) {
     cell->AddBehavior(regulate_example.NewCopy());
     return cell;
   };
-  const std::vector<Real3>& positions = {{0, 0, 0}};
-  ModelInitializer::CreateAgents(positions, construct);
+  ModelInitializer::Grid3D({sparam->cells_x, sparam->cells_y, sparam->cells_z},
+                           sparam->cell_spacing, construct);
 
   // Run simulation
   auto* scheduler = simulation.GetScheduler();
-  scheduler->Simulate(10);
+  scheduler->Simulate(sparam->number_of_iterations);
 
   // Output concentration values for each gene
   auto* rm = simulation.GetResourceManager();
@@ -80,6 +89,12 @@ inline int Simulate(int argc, const char** argv) {
             << " time steps" << std::endl;
   for (real_t concentration : concentrations) {
     std::cout << concentration << std::endl;
+  }
+
+  if (!CheckConcentrations(&simulation, sparam->cells_x * sparam->cells_y *
+                                            sparam->cells_z)) {
+    std::cout << "Wrong gene concentrations!\n";
+    return 1;
   }
 
   std::cout << "Simulation completed successfully!\n";

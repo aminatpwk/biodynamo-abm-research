@@ -1,0 +1,16 @@
+{
+    "bdm::Param": {
+        "remove_output_dir_contents": true,
+        "statistics": true,
+        "simulation_time_step": 0.01,
+        "unschedule_default_operations": ["mechanical forces"],
+        "export_visualization": false
+    },
+    "bdm::SimParam": {
+        "number_of_iterations": 1000,
+        "cells_x": 50,
+        "cells_y": 50,
+        "cells_z": 40,
+        "cell_spacing": 60
+    }
+}
