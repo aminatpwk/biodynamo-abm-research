@@ -1,0 +1,26 @@
+{
+    "bdm::Param": {
+        "remove_output_dir_contents": true,
+        "statistics": true,
+        "random_seed": 4357,
+        "simulation_time_step": 1,
+        "bound_space": 2,
+        "min_bound": 0,
+        "max_bound": 370,
+        "export_visualization": false
+    },
+    "bdm::SimParam": {
+        "repeat": 1,
+        "beta" : 0.06719,
+        "gamma" : 0.00521,
+        "agent_diameter": 2.0,
+        "agent_speed": 5.786,
+        "infection_probablity": 0.2850,
+        "infection_radius": 10.509,
+        "initial_population_infected": 500,
+        "initial_population_susceptible": 100000,
+        "moving_agents_ratio": 1,
+        "number_of_iterations": 1000,
+        "recovery_probability": 0.00521
+    }
+}
