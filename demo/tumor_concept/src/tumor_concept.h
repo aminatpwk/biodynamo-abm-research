@@ -19,6 +19,8 @@
 #define DEMO_TUMOR_CONCEPT_H_
 
 #include "biodynamo.h"
+#include "correctness.h"
+#include "sim-param.h"
 
 namespace bdm {
 namespace tumor_concept {
@@ -59,8 +61,8 @@ class MyCell : public Cell {  // our object extends the Cell object
  private:
   // declare new data member and define their type
   // private data can only be accessed by public function and not directly
-  bool can_divide_;
-  int cell_color_;
+  bool can_divide_ = false;
+  int cell_color_ = 0;
 };
 
 // Define growth behaviour
@@ -97,6 +99,7 @@ struct Growth : public Behavior {
 };
 
 inline int Simulate(int argc, const char** argv) {
+  Param::RegisterParamGroup(new SimParam());
   auto set_param = [](Param* param) {
     param->bound_space = Param::BoundSpaceMode::kClosed;
     param->min_bound = 0;
@@ -137,7 +140,13 @@ inline int Simulate(int argc, const char** argv) {
   ctxt->AddAgent(cell);  // put the created cell in our cells structure
 
   // Run simulation
-  simulation.GetScheduler()->Simulate(500);
+  const auto* sparam = param->Get<SimParam>();
+  simulation.GetScheduler()->Simulate(sparam->number_of_iterations);
+
+  if (!CheckFinalState<MyCell>(&simulation, nb_of_cells, 7.5, 8)) {
+    std::cout << "Unexpected final state!" << std::endl;
+    return 1;
+  }
 
   std::cout << "Simulation completed successfully!" << std::endl;
   return 0;

@@ -1,0 +1,13 @@
+{
+    "bdm::Param": {
+        "remove_output_dir_contents": true,
+        "statistics": true,
+        "random_seed": 4357,
+        "simulation_time_step": 0.01,
+        "export_visualization": false
+    },
+    "bdm::SimParam": {
+        "number_of_iterations": 750,
+        "expected_mean_cell_volume": 213.4
+    }
+}

@@ -14,6 +14,15 @@
 
 #include "tumor_concept.h"
 
+namespace bdm {
+const ParamGroupUid SimParam::kUid = ParamGroupUidGenerator::Get()->NewUid();
+}  // namespace bdm
+
+/// For tools that are preloaded and want to know the current population
+extern "C" uint64_t bdm_num_agents() {
+  return bdm::Simulation::GetActive()->GetResourceManager()->GetNumAgents();
+}
+
 int main(int argc, const char** argv) {
   return bdm::tumor_concept::Simulate(argc, argv);
 }
